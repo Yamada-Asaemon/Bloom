@@ -135,7 +135,8 @@ fun HabitSheet(
                     fontFamily = Montserrat,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.08.em
+                    letterSpacing = 0.08.em,
+                    lineHeight = 16.sp
                 ),
                 cursorBrush = SolidColor(BloomColors.Primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
@@ -144,7 +145,7 @@ fun HabitSheet(
                     .padding(vertical = 13.dp)
                     .onFocusChanged { focused = it.isFocused },
                 decorationBox = { inner ->
-                    Box {
+                    Box(contentAlignment = Alignment.CenterStart) {
                         if (field.text.isEmpty()) {
                             Text(
                                 text = "...",
@@ -152,7 +153,8 @@ fun HabitSheet(
                                 fontFamily = Montserrat,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.Medium,
-                                letterSpacing = 0.16.em
+                                letterSpacing = 0.16.em,
+                                lineHeight = 16.sp
                             )
                         }
                         inner()
