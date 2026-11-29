@@ -7,8 +7,6 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.bloom.habittracker.MainActivity
@@ -76,8 +74,7 @@ object Notifications {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_bloom)
-            .setLargeIcon(loadLargeIcon(context))
+            .setSmallIcon(R.drawable.ic_stat_dragon)
             .setContentText(message(days))
             .setContentIntent(openApp)
             .setAutoCancel(true)
@@ -88,8 +85,8 @@ object Notifications {
     }
 
     private fun message(days: Int): String =
-        if (days == 0) "Поздравляю! Ты продержался 1 час 🌴"
-        else "Поздравляю! Ты продержался $days ${dayWord(days)} 🌴"
+        if (days == 0) "Поздравляю! Ты продержался 1 час"
+        else "Поздравляю! Ты продержался $days ${dayWord(days)}"
 
     private fun dayWord(n: Int): String {
         val mod10 = n % 10
@@ -109,17 +106,5 @@ object Notifications {
         )
         context.getSystemService(NotificationManager::class.java)
             .createNotificationChannel(channel)
-    }
-
-    private fun loadLargeIcon(context: Context): Bitmap? {
-        val res = context.resources
-        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        BitmapFactory.decodeResource(res, R.drawable.app_icon, bounds)
-        var sample = 1
-        while (bounds.outWidth / (sample * 2) >= 256 && bounds.outHeight / (sample * 2) >= 256) {
-            sample *= 2
-        }
-        val options = BitmapFactory.Options().apply { inSampleSize = sample }
-        return BitmapFactory.decodeResource(res, R.drawable.app_icon, options)
     }
 }
