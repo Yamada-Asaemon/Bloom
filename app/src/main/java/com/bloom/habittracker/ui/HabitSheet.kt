@@ -104,6 +104,7 @@ fun HabitSheet(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(50.dp)
                 .clip(inputShape)
                 .background(BloomColors.SurfaceContainer)
                 .border(
@@ -135,29 +136,31 @@ fun HabitSheet(
                     fontFamily = Montserrat,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.08.em,
-                    lineHeight = 16.sp
+                    letterSpacing = 0.08.em
                 ),
                 cursorBrush = SolidColor(BloomColors.Primary),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
                 modifier = Modifier
                     .weight(1f)
-                    .padding(vertical = 13.dp)
                     .onFocusChanged { focused = it.isFocused },
                 decorationBox = { inner ->
-                    Box(contentAlignment = Alignment.CenterStart) {
-                        if (field.text.isEmpty()) {
-                            Text(
-                                text = "...",
-                                color = Color(0x6BC4C6D0),
-                                fontFamily = Montserrat,
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.Medium,
-                                letterSpacing = 0.16.em,
-                                lineHeight = 16.sp
-                            )
-                        }
+                    Box(modifier = Modifier.fillMaxWidth()) {
                         inner()
+                        if (field.text.isEmpty()) {
+                            Box(
+                                modifier = Modifier.matchParentSize(),
+                                contentAlignment = Alignment.CenterStart
+                            ) {
+                                Text(
+                                    text = "...",
+                                    color = Color(0x6BC4C6D0),
+                                    fontFamily = Montserrat,
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = 0.16.em
+                                )
+                            }
+                        }
                     }
                 }
             )
