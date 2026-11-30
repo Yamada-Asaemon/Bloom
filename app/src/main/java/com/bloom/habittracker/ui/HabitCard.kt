@@ -131,12 +131,13 @@ fun HabitCard(
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     color = habit.color,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     fontFamily = Montserrat,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.06.em
+                    letterSpacing = 0.06.em,
+                    lineHeight = 22.sp
                 )
                 DeleteButton(onClick = onDelete)
             }
