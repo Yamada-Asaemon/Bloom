@@ -57,7 +57,8 @@ import com.bloom.habittracker.data.Habit
 import java.time.Instant
 import java.time.ZoneId
 
-private const val HOUR_STAGE_SECONDS = 3600L
+private const val HOUR_SECONDS = 3600L
+private const val WEEK_SECONDS = 7 * 24 * 3600L
 
 // Высота всего, кроме кольца (шапка, таймер, разделитель, дата) с запасом на промежутки
 private val CONTENT_WITHOUT_RING = 270.dp
@@ -68,6 +69,17 @@ private val MONTHS_GENITIVE_RU = listOf(
     "ЯНВАРЯ", "ФЕВРАЛЯ", "МАРТА", "АПРЕЛЯ", "МАЯ", "ИЮНЯ",
     "ИЮЛЯ", "АВГУСТА", "СЕНТЯБРЯ", "ОКТЯБРЯ", "НОЯБРЯ", "ДЕКАБРЯ"
 )
+
+/**
+ * Заполнение кольца (0..1), как у уведомлений:
+ * 1-й круг: 0 -> 1 час; 2-й круг: 1 час -> 7 дней; дальше каждый круг = 7 дней.
+ */
+private fun stageProgress(elapsedSec: Long): Float = when {
+    elapsedSec < HOUR_SECONDS -> elapsedSec.toFloat() / HOUR_SECONDS
+    elapsedSec < WEEK_SECONDS ->
+        (elapsedSec - HOUR_SECONDS).toFloat() / (WEEK_SECONDS - HOUR_SECONDS)
+    else -> (elapsedSec % WEEK_SECONDS).toFloat() / WEEK_SECONDS
+}
 
 private fun formatTimer(totalSeconds: Long): String {
     val days = totalSeconds / 86400
@@ -99,7 +111,7 @@ fun HabitCard(
 ) {
     val cardShape = RoundedCornerShape(28.dp)
     val elapsedSec = maxOf(0L, (nowMs - habit.startTimeMs) / 1000)
-    val ringRatio = (elapsedSec % HOUR_STAGE_SECONDS).toFloat() / HOUR_STAGE_SECONDS
+    val ringProgress = stageProgress(elapsedSec)
 
     BoxWithConstraints(
         modifier = modifier
@@ -143,7 +155,7 @@ fun HabitCard(
             }
 
             Box(modifier = Modifier.padding(top = 8.dp)) {
-                ProgressRing(ratio = ringRatio, color = habit.color, ringSize = ringSize)
+                ProgressRing(ratio = ringProgress, color = habit.color, ringSize = ringSize)
             }
 
             Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
