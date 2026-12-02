@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -79,15 +80,6 @@ private fun stageProgress(elapsedSec: Long): Float = when {
     elapsedSec < WEEK_SECONDS ->
         (elapsedSec - HOUR_SECONDS).toFloat() / (WEEK_SECONDS - HOUR_SECONDS)
     else -> (elapsedSec % WEEK_SECONDS).toFloat() / WEEK_SECONDS
-}
-
-private fun formatTimer(totalSeconds: Long): String {
-    val days = totalSeconds / 86400
-    val hours = (totalSeconds % 86400) / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
-    fun two(v: Long) = v.toString().padStart(2, '0')
-    return "${two(days)} : ${two(hours)} : ${two(minutes)} : ${two(seconds)}"
 }
 
 private fun formatDateLabel(ms: Long): String {
@@ -159,7 +151,7 @@ fun HabitCard(
             }
 
             Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                TimerCard(text = formatTimer(elapsedSec))
+                TimerRow(totalSeconds = elapsedSec)
             }
 
             Column(
@@ -238,30 +230,77 @@ private fun ProgressRing(ratio: Float, color: Color, ringSize: Dp) {
 }
 
 @Composable
-private fun TimerCard(text: String) {
-    val shape = RoundedCornerShape(20.dp)
-    var fontSizeSp by remember { mutableFloatStateOf(26f) }
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
+private fun TimerRow(totalSeconds: Long) {
+    val days = totalSeconds / 86400
+    val hours = (totalSeconds % 86400) / 3600
+    val minutes = (totalSeconds % 3600) / 60
+    val seconds = totalSeconds % 60
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        TimerTile(label = "ДНИ", value = days, modifier = Modifier.weight(1f))
+        TimerTile(label = "ЧАСЫ", value = hours, modifier = Modifier.weight(1f))
+        TimerTile(label = "МИНУТЫ", value = minutes, modifier = Modifier.weight(1f))
+        TimerTile(
+            label = "СЕКУНДЫ",
+            value = seconds,
+            modifier = Modifier.weight(1f),
+            accent = true
+        )
+    }
+}
+
+@Composable
+private fun TimerTile(
+    label: String,
+    value: Long,
+    modifier: Modifier = Modifier,
+    accent: Boolean = false
+) {
+    val shape = RoundedCornerShape(16.dp)
+    var numberSizeSp by remember { mutableFloatStateOf(26f) }
+    var labelSizeSp by remember { mutableFloatStateOf(10f) }
+    val container = if (accent) {
+        BloomColors.Primary.copy(alpha = 0.16f).compositeOver(BloomColors.SurfaceContainerHigh)
+    } else {
+        BloomColors.SurfaceContainerHigh
+    }
+    val borderColor = if (accent) BloomColors.Primary.copy(alpha = 0.40f) else BloomColors.OutlineVariant
+
+    Column(
+        modifier = modifier
             .clip(shape)
-            .background(BloomColors.SurfaceContainerHigh)
-            .border(1.dp, BloomColors.OutlineVariant, shape)
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        contentAlignment = Alignment.Center
+            .background(container)
+            .border(1.dp, borderColor, shape)
+            .padding(horizontal = 4.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = text,
+            text = label,
+            color = if (accent) BloomColors.Primary else BloomColors.OnSurfaceVariant,
+            fontFamily = Montserrat,
+            fontSize = labelSizeSp.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.04.em,
+            maxLines = 1,
+            softWrap = false,
+            onTextLayout = {
+                if (it.didOverflowWidth && labelSizeSp > 7f) labelSizeSp -= 0.5f
+            }
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = value.toString().padStart(2, '0'),
             color = BloomColors.OnBackground,
             fontFamily = Montserrat,
-            fontSize = fontSizeSp.sp,
+            fontSize = numberSizeSp.sp,
             fontWeight = FontWeight.Bold,
-            letterSpacing = 0.06.em,
             maxLines = 1,
             softWrap = false,
             style = TextStyle(fontFeatureSettings = "tnum"),
             onTextLayout = {
-                if (it.didOverflowWidth && fontSizeSp > 12f) fontSizeSp -= 1f
+                if (it.didOverflowWidth && numberSizeSp > 14f) numberSizeSp -= 1f
             }
         )
     }
