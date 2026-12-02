@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -151,7 +150,7 @@ fun HabitCard(
             }
 
             Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
-                TimerRow(totalSeconds = elapsedSec)
+                TimerCard(totalSeconds = elapsedSec)
             }
 
             Column(
@@ -230,55 +229,44 @@ private fun ProgressRing(ratio: Float, color: Color, ringSize: Dp) {
 }
 
 @Composable
-private fun TimerRow(totalSeconds: Long) {
+private fun TimerCard(totalSeconds: Long) {
+    val shape = RoundedCornerShape(20.dp)
     val days = totalSeconds / 86400
     val hours = (totalSeconds % 86400) / 3600
     val minutes = (totalSeconds % 3600) / 60
     val seconds = totalSeconds % 60
+
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(BloomColors.SurfaceContainerHigh)
+            .border(1.dp, BloomColors.OutlineVariant, shape)
+            .padding(horizontal = 10.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.Top
     ) {
-        TimerTile(label = "ДНИ", value = days, modifier = Modifier.weight(1f))
-        TimerTile(label = "ЧАСЫ", value = hours, modifier = Modifier.weight(1f))
-        TimerTile(label = "МИНУТЫ", value = minutes, modifier = Modifier.weight(1f))
-        TimerTile(
-            label = "СЕКУНДЫ",
-            value = seconds,
-            modifier = Modifier.weight(1f),
-            accent = true
-        )
+        TimerUnit(label = "ДНИ", value = days, modifier = Modifier.weight(1f))
+        TimerColon()
+        TimerUnit(label = "ЧАСЫ", value = hours, modifier = Modifier.weight(1f))
+        TimerColon()
+        TimerUnit(label = "МИНУТЫ", value = minutes, modifier = Modifier.weight(1f))
+        TimerColon()
+        TimerUnit(label = "СЕКУНДЫ", value = seconds, modifier = Modifier.weight(1f))
     }
 }
 
 @Composable
-private fun TimerTile(
-    label: String,
-    value: Long,
-    modifier: Modifier = Modifier,
-    accent: Boolean = false
-) {
-    val shape = RoundedCornerShape(16.dp)
+private fun TimerUnit(label: String, value: Long, modifier: Modifier = Modifier) {
     var numberSizeSp by remember { mutableFloatStateOf(26f) }
     var labelSizeSp by remember { mutableFloatStateOf(10f) }
-    val container = if (accent) {
-        BloomColors.Primary.copy(alpha = 0.16f).compositeOver(BloomColors.SurfaceContainerHigh)
-    } else {
-        BloomColors.SurfaceContainerHigh
-    }
-    val borderColor = if (accent) BloomColors.Primary.copy(alpha = 0.40f) else BloomColors.OutlineVariant
 
     Column(
-        modifier = modifier
-            .clip(shape)
-            .background(container)
-            .border(1.dp, borderColor, shape)
-            .padding(horizontal = 4.dp, vertical = 10.dp),
+        modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = label,
-            color = if (accent) BloomColors.Primary else BloomColors.OnSurfaceVariant,
+            color = BloomColors.OnSurfaceVariant,
             fontFamily = Montserrat,
             fontSize = labelSizeSp.sp,
             fontWeight = FontWeight.SemiBold,
@@ -302,6 +290,30 @@ private fun TimerTile(
             onTextLayout = {
                 if (it.didOverflowWidth && numberSizeSp > 14f) numberSizeSp -= 1f
             }
+        )
+    }
+}
+
+@Composable
+private fun TimerColon() {
+    Column(
+        modifier = Modifier.padding(horizontal = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        // Пустая подпись той же высоты, чтобы двоеточие встало на уровень цифр
+        Text(
+            text = " ",
+            fontFamily = Montserrat,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = ":",
+            color = BloomColors.OnSurfaceVariant,
+            fontFamily = Montserrat,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Bold
         )
     }
 }
